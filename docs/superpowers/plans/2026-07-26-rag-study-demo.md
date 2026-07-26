@@ -58,7 +58,7 @@ rag-study-demo/
 
 **接口：**
 - 依赖：无。
-- 产出：可由 `uv run` 运行、可由 `langgraph dev` 加载的 Python 项目骨架。
+- 产出：可由 `uv run` 运行的 Python 项目骨架，并预先提供供 Task 5 图实现使用的 `langgraph.json` 配置；`langgraph dev` 的图加载在 Task 5 创建真实图后验证。
 
 - [ ] **步骤 1：创建项目目录和 uv 项目元数据**
 
