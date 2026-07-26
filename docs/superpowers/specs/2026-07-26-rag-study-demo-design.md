@@ -27,8 +27,10 @@
 - `OPENAI_API_KEY`
 - `OPENAI_MODEL=gpt-4o`
 - `OPENAI_EMBEDDING_MODEL=text-embedding-3-small`
+- `LANGSMITH_API_KEY`
+- `LANGSMITH_TRACING=true`
 
-`.env.example` 只包含变量名和非敏感示例值。API Key 不得出现在源码、文档、测试、日志或提交记录中。
+`.env.example` 只包含变量名和非敏感示例值。`LANGSMITH_API_KEY` 用于让本地 LangGraph 服务连接 LangGraph Studio；不需要远程追踪时，可将 `LANGSMITH_TRACING` 改为 `false`。任何 API Key 不得出现在源码、文档、测试、日志或提交记录中。
 
 ## 基于证据回答的规则
 
