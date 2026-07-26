@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>rag-study-demo 组件设计</title>
+    <style>
+      :root { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #182235; background: #f4f7fb; }
+      body { margin: 0; padding: 40px 20px; }
+      main { max-width: 1060px; margin: auto; }
+      h1 { margin: 0; font-size: 30px; }
+      .intro { color: #5a6980; line-height: 1.6; }
+      .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 26px; }
+      section { border: 1px solid #dce5f1; border-radius: 16px; background: #fff; padding: 22px; box-shadow: 0 8px 28px rgb(28 52 84 / 7%); }
+      h2 { margin: 0 0 14px; font-size: 19px; color: #195d98; }
+      .component { padding: 12px 0; border-top: 1px solid #edf1f7; }
+      .component:first-of-type { border-top: 0; padding-top: 0; }
+      strong { display: block; }
+      p, li { color: #526176; line-height: 1.55; font-size: 14px; }
+      code { color: #9a3412; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .ok { margin-top: 18px; border-left: 4px solid #e57b3e; border-radius: 0 10px 10px 0; background: #fff7f2; padding: 13px 15px; line-height: 1.55; }
+      @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>rag-study-demo：组件与验证设计</h1>
+      <p class="intro">第一版以清晰、可测试和可在 LangGraph Studio 观察为优先，不引入 Web UI 或复杂检索优化。</p>
+      <div class="grid">
+        <section>
+          <h2>应用组件</h2>
+          <div class="component"><strong><code>indexing.py</code></strong><p>提取 PDF 文本；段落优先切分；为每个块保留页码和章节；写入 Chroma。</p></div>
+          <div class="component"><strong><code>graph.py</code></strong><p>定义 <code>retrieve</code> 与 <code>answer</code> 两个 LangGraph 节点，并传递结构化状态。</p></div>
+          <div class="component"><strong><code>prompts.py</code></strong><p>集中管理基于证据回答、页码引用和证据不足拒答的规则。</p></div>
+          <div class="component"><strong><code>cli.py</code></strong><p>读取问题并打印回答、引用页码和检索到的证据。</p></div>
+          <div class="component"><strong><code>langgraph.json</code></strong><p>让 LangGraph Studio 加载同一个问答图进行节点级调试。</p></div>
+        </section>
+        <section>
+          <h2>配置与可靠性</h2>
+          <div class="component"><strong>本地配置</strong><p>真实 Key 仅放在未提交的 <code>.env</code>；<code>.env.example</code> 只保留变量名与非敏感示例。</p></div>
+          <div class="component"><strong>模型</strong><p><code>gpt-4o</code> 负责生成；<code>text-embedding-3-small</code> 负责嵌入；均通过 OpenAI-compatible Base URL 配置。</p></div>
+          <div class="component"><strong>可追溯回答</strong><p>检索 Top-4。答案必须引用页码；证据不足时返回“书中未找到足够依据”。</p></div>
+          <div class="component"><strong>显式错误</strong><p>缺失环境变量、PDF 不存在或为空、索引未构建、API 调用失败时停止并给出明确提示，不降级为自由生成。</p></div>
+        </section>
+        <section>
+          <h2>自动化测试</h2>
+          <ul>
+            <li>切块能保留页码和章节元数据。</li>
+            <li>检索结果按 Top-4 传入回答节点。</li>
+            <li>没有充分证据时稳定返回拒答文本。</li>
+            <li>回答渲染包含可读的页码引用。</li>
+            <li>缺失或无效配置在发起网络请求前失败。</li>
+          </ul>
+          <p>测试使用 pytest，所有模型与向量服务调用均使用 Mock；Ruff 用于格式检查与静态检查。</p>
+        </section>
+        <section>
+          <h2>学习验收</h2>
+          <ul>
+            <li>在 7 天内、每天投入 60-90 分钟。</li>
+            <li>能解释完整 RAG 链路和本书 8 章的作用。</li>
+            <li>系统能回答 10 个书内问题，每题提供正确页码引用。</li>
+          </ul>
+          <div class="ok"><strong>范围控制：</strong>第一版不包含多文档上传、用户系统、Web UI、BM25、混合检索或重排序；这些都作为后续学习增量。</div>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>
