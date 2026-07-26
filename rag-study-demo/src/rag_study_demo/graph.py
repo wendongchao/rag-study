@@ -14,6 +14,7 @@ from rag_study_demo.vector_store import RetrievedChunk, VectorIndex
 
 _INDEX_DIRECTORY = Path(".rag_index")
 _CITATION_PATTERN = re.compile(r"【第 (\d+) 页】")
+_FACT_BOUNDARY_PATTERN = re.compile(r"(?<=[。！？!?；;])|(?<=\.)(?=\s|$)|[\r\n]+")
 
 
 class RagState(TypedDict, total=False):
@@ -30,6 +31,40 @@ class AnswerResult(TypedDict):
 
     answer: str
     citations: list[int]
+
+
+def _validated_cited_pages(answer: str, allowed_pages: set[int]) -> set[int] | None:
+    """验证每个非空事实片段都紧跟一个来自检索结果的页码引用。"""
+    cited_pages: set[int] = set()
+    cursor = 0
+    saw_fact = False
+    previous_item_was_citation = False
+
+    for citation_match in _CITATION_PATTERN.finditer(answer):
+        text_before_citation = answer[cursor : citation_match.start()].strip()
+        if text_before_citation:
+            fact_segments = [
+                segment.strip()
+                for segment in _FACT_BOUNDARY_PATTERN.split(text_before_citation)
+                if segment.strip()
+            ]
+            if len(fact_segments) != 1:
+                return None
+            saw_fact = True
+            previous_item_was_citation = False
+        elif not (saw_fact and previous_item_was_citation):
+            return None
+
+        page_number = int(citation_match.group(1))
+        if page_number not in allowed_pages:
+            return None
+        cited_pages.add(page_number)
+        previous_item_was_citation = True
+        cursor = citation_match.end()
+
+    if answer[cursor:].strip() or not saw_fact or not previous_item_was_citation:
+        return None
+    return cited_pages
 
 
 def answer_from_evidence(
@@ -60,9 +95,9 @@ def answer_from_evidence(
     if not answer or answer == REFUSAL_ANSWER:
         return {"answer": REFUSAL_ANSWER, "citations": []}
 
-    cited_pages = {int(page_number) for page_number in _CITATION_PATTERN.findall(answer)}
     allowed_pages = {retrieved.chunk.page_number for retrieved in chunks}
-    if not cited_pages or not cited_pages.issubset(allowed_pages):
+    cited_pages = _validated_cited_pages(answer, allowed_pages)
+    if cited_pages is None:
         return {"answer": REFUSAL_ANSWER, "citations": []}
 
     citations = sorted(cited_pages)

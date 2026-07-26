@@ -28,13 +28,15 @@ def test_index_command_builds_index_and_reports_result(tmp_path: Path, monkeypat
 
     with (
         patch("rag_study_demo.cli.Settings.from_environment", return_value=settings),
-        patch("rag_study_demo.cli.load_pdf_chunks", return_value=chunks),
-        patch("rag_study_demo.cli.VectorIndex.from_settings", return_value=index),
+        patch("rag_study_demo.cli.load_pdf_chunks", return_value=chunks) as load_chunks,
+        patch("rag_study_demo.cli.VectorIndex.for_build", return_value=index) as open_index,
     ):
         exit_code = main(["index", "--pdf", str(pdf_path)])
 
     output = capsys.readouterr().out
     assert exit_code == 0
+    load_chunks.assert_called_once_with(pdf_path)
+    open_index.assert_called_once_with(settings, tmp_path / ".rag_index")
     assert "已索引 2 个文本块" in output
     assert f"索引目录：{tmp_path / '.rag_index'}" in output
     assert (tmp_path / ".rag_index").is_dir()

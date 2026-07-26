@@ -70,7 +70,7 @@ def _run_index(pdf_path: Path) -> int:
     chunks = load_pdf_chunks(pdf_path)
     index_directory = _INDEX_DIRECTORY.resolve()
     index_directory.mkdir(parents=True, exist_ok=True)
-    index = VectorIndex.from_settings(settings, index_directory)
+    index = VectorIndex.for_build(settings, index_directory)
     index.build(chunks)
     print(f"已索引 {len(chunks)} 个文本块")
     print(f"索引目录：{index_directory}")
