@@ -14,7 +14,9 @@ from rag_study_demo.vector_store import RetrievedChunk, VectorIndex
 
 _INDEX_DIRECTORY = Path(".rag_index")
 _CITATION_PATTERN = re.compile(r"【第 (\d+) 页】")
-_FACT_BOUNDARY_PATTERN = re.compile(r"(?<=[。！？!?；;])|(?<=\.)(?=\s|$)|[\r\n]+")
+_FACT_BOUNDARY_PATTERN = re.compile(
+    r"""[。！？!?；;.]["'”’）】》〉」』\])]*(?=\s|$)|(?<=[。！？!?；;])|[\r\n]+"""
+)
 
 
 class RagState(TypedDict, total=False):

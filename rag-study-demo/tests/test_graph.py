@@ -154,6 +154,23 @@ def test_answer_from_evidence_refuses_two_facts_sharing_one_trailing_citation() 
     assert result == {"answer": "书中未找到足够依据", "citations": []}
 
 
+def test_answer_from_evidence_refuses_two_quoted_facts_sharing_one_citation() -> None:
+    model = Mock()
+    model.invoke.return_value = AIMessage(
+        content='"检索阶段会先查找相关资料." 生成阶段再依据资料回答。【第 9 页】'
+    )
+    chunks = [
+        RetrievedChunk(
+            chunk=SourceChunk(text="RAG 包含检索和生成。", page_number=9, chapter_title="第二章"),
+            relevance_score=0.87,
+        )
+    ]
+
+    result = answer_from_evidence(question="RAG 是什么？", chunks=chunks, model=model)
+
+    assert result == {"answer": "书中未找到足够依据", "citations": []}
+
+
 def test_graph_retrieves_top_four_and_returns_observable_state() -> None:
     settings = Settings(
         openai_base_url="https://api.example.test/v1",
