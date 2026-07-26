@@ -1,42 +1,32 @@
-# RAG 学习演示
+# RAG 学习项目
 
-这是一个基于《大模型 RAG 实战》的可观测 RAG 学习应用。项目使用 `uv` 管理 Python 环境和依赖，并可通过 LangGraph Studio 调试后续构建的工作流。
+本仓库用于整理和实践检索增强生成（Retrieval-Augmented Generation，RAG）相关知识，包括学习资料、实验记录与可复现的示例代码。
 
-## 环境准备
+## 当前内容
 
-需要 Python 3.11 或更高版本，以及已安装的 `uv`。
+- `大模型RAG实战.pdf`：RAG 实战学习资料。
+- `AGENTS.md`：仓库协作规范与建议的项目组织方式。
 
-```bash
-uv sync --all-groups
-cp .env.example .env
-```
+## 推荐目录结构
 
-请在 `.env` 中填入自己的 API 密钥；该文件不会被 Git 跟踪。
-
-## 常用命令
-
-```bash
-# 验证本地包可以导入
-uv run python -c "import rag_study_demo"
-
-# 运行测试
-uv run pytest
-
-# 检查代码风格与格式
-uv run ruff check .
-uv run ruff format --check .
-
-# 启动 LangGraph Studio 开发服务（工作流完成后可用）
-uv run langgraph dev
-```
-
-## 目录结构
+随着项目扩展，请按以下结构组织内容：
 
 ```text
-src/rag_study_demo/  # 应用代码
-tests/               # 自动化测试
-assets/              # 小型示例数据和静态资源
-docs/                # 设计说明与学习笔记
+src/          # 可复用的 RAG 应用代码
+tests/        # 自动化测试，与 src 路径对应
+assets/       # 小型示例数据和静态资源
+docs/         # 学习笔记、设计说明和实验结论
+experiments/  # Notebook、原型和一次性实验脚本
 ```
 
-不要提交 `.env`、本地向量索引、模型权重或大规模下载语料。
+## 开始实践
+
+1. 阅读 `大模型RAG实战.pdf`，了解 RAG 的基本流程。
+2. 在 `docs/` 记录检索、切分、嵌入和生成环节的学习结论。
+3. 在 `src/` 实现可复用模块，并在 `tests/` 中补充对应测试。
+
+当前尚未配置 Python 环境或依赖。引入代码后，建议使用 `pytest` 运行测试，并使用 Ruff 进行格式化与静态检查；详细约定见 `AGENTS.md`。
+
+## 贡献
+
+提交前请保持改动聚焦，避免上传 API 密钥、模型权重、生成的向量索引或大规模下载数据。提交和拉取请求规范请参阅 `AGENTS.md`。

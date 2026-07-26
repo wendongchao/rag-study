@@ -1,7 +1,2 @@
 .superpowers/
 .worktrees/
-.env
-.rag_index/
-__pycache__/
-.pytest_cache/
-.ruff_cache/
