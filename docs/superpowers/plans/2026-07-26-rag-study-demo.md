@@ -46,7 +46,7 @@ rag-study-demo/
     └── test_vector_store.py
 ```
 
-### 任务 1：初始化可复现的 Python 应用
+### Task 1：初始化可复现的 Python 应用
 
 **文件：**
 - 新建：`rag-study-demo/pyproject.toml`
@@ -153,7 +153,7 @@ git add rag-study-demo
 git commit -m "feat: scaffold RAG study demo"
 ```
 
-### 任务 2：实现并测试运行时配置
+### Task 2：实现并测试运行时配置
 
 **文件：**
 - 新建：`rag-study-demo/src/rag_study_demo/config.py`
@@ -234,7 +234,7 @@ git add rag-study-demo/src/rag_study_demo/config.py rag-study-demo/tests/test_co
 git commit -m "feat: validate RAG runtime settings"
 ```
 
-### 任务 3：实现带页码和章节元数据的 PDF 切块
+### Task 3：实现带页码和章节元数据的 PDF 切块
 
 **文件：**
 - 新建：`rag-study-demo/src/rag_study_demo/models.py`
@@ -306,7 +306,7 @@ git add rag-study-demo/src/rag_study_demo/models.py rag-study-demo/src/rag_study
 git commit -m "feat: extract PDF chunks with source metadata"
 ```
 
-### 任务 4：实现本地 Chroma 索引和检索适配器
+### Task 4：实现本地 Chroma 索引和检索适配器
 
 **文件：**
 - 新建：`rag-study-demo/src/rag_study_demo/vector_store.py`
@@ -382,7 +382,7 @@ git add rag-study-demo/src/rag_study_demo/vector_store.py rag-study-demo/tests/c
 git commit -m "feat: add local Chroma retrieval"
 ```
 
-### 任务 5：实现可观测且基于证据的 LangGraph
+### Task 5：实现可观测且基于证据的 LangGraph
 
 **文件：**
 - 新建：`rag-study-demo/src/rag_study_demo/prompts.py`
@@ -447,7 +447,7 @@ git add rag-study-demo/src/rag_study_demo/prompts.py rag-study-demo/src/rag_stud
 git commit -m "feat: add grounded RAG graph"
 ```
 
-### 任务 6：实现命令行入口和中文使用说明
+### Task 6：实现命令行入口和中文使用说明
 
 **文件：**
 - 新建：`rag-study-demo/src/rag_study_demo/cli.py`
@@ -516,7 +516,7 @@ git add rag-study-demo/pyproject.toml rag-study-demo/src/rag_study_demo/cli.py r
 git commit -m "feat: add RAG study commands"
 ```
 
-### 任务 7：端到端验证与学习验收资料
+### Task 7：端到端验证与学习验收资料
 
 **文件：**
 - 新建：`rag-study-demo/tests/test_end_to_end.py`
