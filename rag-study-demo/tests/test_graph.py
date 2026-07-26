@@ -90,6 +90,22 @@ def test_answer_from_evidence_accepts_inline_citations_and_returns_only_cited_pa
     assert result == {"answer": answer, "citations": [3, 9]}
 
 
+def test_answer_from_evidence_accepts_quoted_fact_with_immediate_inline_citation() -> None:
+    model = Mock()
+    answer = "“检索增强生成会先检索相关资料。”【第 9 页】"
+    model.invoke.return_value = AIMessage(content=answer)
+    chunks = [
+        RetrievedChunk(
+            chunk=SourceChunk(text="检索阶段查找相关资料。", page_number=9, chapter_title="第二章"),
+            relevance_score=0.87,
+        )
+    ]
+
+    result = answer_from_evidence(question="RAG 是什么？", chunks=chunks, model=model)
+
+    assert result == {"answer": answer, "citations": [9]}
+
+
 def test_answer_from_evidence_refuses_citation_for_unretrieved_page() -> None:
     model = Mock()
     model.invoke.return_value = AIMessage(content="RAG 结合检索和生成。【第 99 页】")
