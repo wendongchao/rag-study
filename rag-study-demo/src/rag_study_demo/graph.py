@@ -91,10 +91,34 @@ def answer_node(state: RagState) -> RagState:
     )
 
 
-workflow = StateGraph(RagState)
-workflow.add_node("retrieve", retrieve_node)
-workflow.add_node("answer", answer_node)
-workflow.add_edge(START, "retrieve")
-workflow.add_edge("retrieve", "answer")
-workflow.add_edge("answer", END)
-graph = workflow.compile()
+def create_graph(
+    *,
+    index: VectorIndex | None = None,
+    model: Any | None = None,
+) -> Any:
+    """编译 RAG 图，并允许离线测试注入索引与聊天模型。"""
+
+    def configured_retrieve_node(state: RagState) -> RagState:
+        if index is None:
+            return retrieve_node(state)
+        return {"retrieved_chunks": index.retrieve(state["question"], k=4)}
+
+    def configured_answer_node(state: RagState) -> RagState:
+        if model is None:
+            return answer_node(state)
+        return answer_from_evidence(
+            question=state["question"],
+            chunks=state["retrieved_chunks"],
+            model=model,
+        )
+
+    workflow = StateGraph(RagState)
+    workflow.add_node("retrieve", configured_retrieve_node)
+    workflow.add_node("answer", configured_answer_node)
+    workflow.add_edge(START, "retrieve")
+    workflow.add_edge("retrieve", "answer")
+    workflow.add_edge("answer", END)
+    return workflow.compile()
+
+
+graph = create_graph()
