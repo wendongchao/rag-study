@@ -1,0 +1,7 @@
+{
+  "dependencies": ["."],
+  "graphs": {
+    "rag_study": "./src/rag_study_demo/graph.py:graph"
+  },
+  "env": ".env"
+}
