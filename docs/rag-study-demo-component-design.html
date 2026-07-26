@@ -25,7 +25,7 @@
   <body>
     <main>
       <h1>rag-study-demo：组件与验证设计</h1>
-      <p class="intro">第一版以清晰、可测试和可在 LangGraph Studio 观察为优先，不引入 Web UI 或复杂检索优化。</p>
+      <p class="intro">第一版以清晰、可测试和可在 LangGraph Studio 观察为优先，不引入网页界面或复杂检索优化。</p>
       <div class="grid">
         <section>
           <h2>应用组件</h2>
@@ -37,8 +37,8 @@
         </section>
         <section>
           <h2>配置与可靠性</h2>
-          <div class="component"><strong>本地配置</strong><p>真实 Key 仅放在未提交的 <code>.env</code>；<code>.env.example</code> 只保留变量名与非敏感示例。</p></div>
-          <div class="component"><strong>模型</strong><p><code>gpt-4o</code> 负责生成；<code>text-embedding-3-small</code> 负责嵌入；均通过 OpenAI-compatible Base URL 配置。</p></div>
+          <div class="component"><strong>本地配置</strong><p>真实密钥仅放在未提交的 <code>.env</code>；<code>.env.example</code> 只保留变量名与非敏感示例。</p></div>
+          <div class="component"><strong>模型</strong><p><code>gpt-4o</code> 负责生成；<code>text-embedding-3-small</code> 负责嵌入；均通过兼容 OpenAI 的基础地址配置。</p></div>
           <div class="component"><strong>可追溯回答</strong><p>检索 Top-4。答案必须引用页码；证据不足时返回“书中未找到足够依据”。</p></div>
           <div class="component"><strong>显式错误</strong><p>缺失环境变量、PDF 不存在或为空、索引未构建、API 调用失败时停止并给出明确提示，不降级为自由生成。</p></div>
         </section>
@@ -60,7 +60,7 @@
             <li>能解释完整 RAG 链路和本书 8 章的作用。</li>
             <li>系统能回答 10 个书内问题，每题提供正确页码引用。</li>
           </ul>
-          <div class="ok"><strong>范围控制：</strong>第一版不包含多文档上传、用户系统、Web UI、BM25、混合检索或重排序；这些都作为后续学习增量。</div>
+          <div class="ok"><strong>范围控制：</strong>第一版不包含多文档上传、用户系统、网页界面、BM25、混合检索或重排序；这些都作为后续学习增量。</div>
         </section>
       </div>
     </main>

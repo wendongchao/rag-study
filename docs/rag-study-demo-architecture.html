@@ -32,7 +32,7 @@
       <h1>rag-study-demo：最小可观测 RAG</h1>
       <p class="intro">目标：围绕《大模型 RAG 实战》构建可在 LangGraph Studio 中观察的本地问答系统，重点理解“切块 → 嵌入 → 检索 → 生成 → 引用”。</p>
 
-      <section class="flow" aria-label="RAG data flow">
+      <section class="flow" aria-label="RAG 数据流">
         <article class="lane">
           <h2>离线建库</h2>
           <p class="caption">首次运行，或 PDF 内容变化时执行</p>
@@ -69,7 +69,7 @@
       </section>
 
       <aside class="rule"><strong>可靠性规则：</strong>若 Top-4 文本块无法提供足够依据，系统明确回答“书中未找到足够依据”，不以模型常识补全。</aside>
-      <div class="legend"><span class="tag">Python 3.11 + uv</span><span class="tag">LangGraph + LangGraph Studio</span><span class="tag">OpenAI-compatible API</span><span class="tag">CLI first</span></div>
+      <div class="legend"><span class="tag">Python 3.11 + uv</span><span class="tag">LangGraph + LangGraph Studio</span><span class="tag">兼容 OpenAI 的 API</span><span class="tag">命令行优先</span></div>
     </main>
   </body>
 </html>
