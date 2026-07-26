@@ -1,5 +1,6 @@
 """可在 LangGraph Studio 中观察的 RAG 问答图。"""
 
+import re
 from pathlib import Path
 from typing import Any, TypedDict
 
@@ -12,6 +13,7 @@ from rag_study_demo.prompts import REFUSAL_ANSWER, SYSTEM_PROMPT
 from rag_study_demo.vector_store import RetrievedChunk, VectorIndex
 
 _INDEX_DIRECTORY = Path(".rag_index")
+_CITATION_PATTERN = re.compile(r"【第 (\d+) 页】")
 
 
 class RagState(TypedDict, total=False):
@@ -58,11 +60,12 @@ def answer_from_evidence(
     if not answer or answer == REFUSAL_ANSWER:
         return {"answer": REFUSAL_ANSWER, "citations": []}
 
-    citations = sorted({retrieved.chunk.page_number for retrieved in chunks})
-    missing_markers = [f"【第 {page_number} 页】" for page_number in citations]
-    missing_markers = [marker for marker in missing_markers if marker not in answer]
-    if missing_markers:
-        answer = f"{answer}\n\n来源：{''.join(missing_markers)}"
+    cited_pages = {int(page_number) for page_number in _CITATION_PATTERN.findall(answer)}
+    allowed_pages = {retrieved.chunk.page_number for retrieved in chunks}
+    if not cited_pages or not cited_pages.issubset(allowed_pages):
+        return {"answer": REFUSAL_ANSWER, "citations": []}
+
+    citations = sorted(cited_pages)
     return {"answer": answer, "citations": citations}
 
 

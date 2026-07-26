@@ -59,10 +59,50 @@ def test_answer_from_evidence_sends_only_question_and_evidence_to_model() -> Non
         "[证据 2]\n页码：3\n章节：第一章\n内容：生成阶段依据资料作答。\n\n"
         "[证据 3]\n页码：9\n章节：第二章\n内容：回答需要标明来源。"
     )
-    assert result == {
-        "answer": "RAG 结合检索和生成。\n\n来源：【第 3 页】【第 9 页】",
-        "citations": [3, 9],
-    }
+    assert result == {"answer": "书中未找到足够依据", "citations": []}
+
+
+def test_answer_from_evidence_accepts_inline_citations_and_returns_only_cited_pages() -> None:
+    model = Mock()
+    answer = (
+        "检索阶段先查找相关资料。【第 9 页】"
+        "生成阶段再依据资料作答。【第 3 页】"
+        "答案还需要标明来源。【第 9 页】"
+    )
+    model.invoke.return_value = AIMessage(content=answer)
+    chunks = [
+        RetrievedChunk(
+            chunk=SourceChunk(text="检索阶段查找相关资料。", page_number=9, chapter_title="第二章"),
+            relevance_score=0.87,
+        ),
+        RetrievedChunk(
+            chunk=SourceChunk(text="生成阶段依据资料作答。", page_number=3, chapter_title="第一章"),
+            relevance_score=0.82,
+        ),
+        RetrievedChunk(
+            chunk=SourceChunk(text="其他未使用证据。", page_number=12, chapter_title="第三章"),
+            relevance_score=0.80,
+        ),
+    ]
+
+    result = answer_from_evidence(question="RAG 是什么？", chunks=chunks, model=model)
+
+    assert result == {"answer": answer, "citations": [3, 9]}
+
+
+def test_answer_from_evidence_refuses_citation_for_unretrieved_page() -> None:
+    model = Mock()
+    model.invoke.return_value = AIMessage(content="RAG 结合检索和生成。【第 99 页】")
+    chunks = [
+        RetrievedChunk(
+            chunk=SourceChunk(text="检索阶段查找相关资料。", page_number=9, chapter_title="第二章"),
+            relevance_score=0.87,
+        )
+    ]
+
+    result = answer_from_evidence(question="RAG 是什么？", chunks=chunks, model=model)
+
+    assert result == {"answer": "书中未找到足够依据", "citations": []}
 
 
 def test_graph_retrieves_top_four_and_returns_observable_state() -> None:
