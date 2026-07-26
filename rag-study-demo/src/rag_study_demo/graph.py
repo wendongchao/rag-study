@@ -1,0 +1,97 @@
+"""可在 LangGraph Studio 中观察的 RAG 问答图。"""
+
+from pathlib import Path
+from typing import Any, TypedDict
+
+from langchain_core.messages import HumanMessage, SystemMessage
+from langchain_openai import ChatOpenAI
+from langgraph.graph import END, START, StateGraph
+
+from rag_study_demo.config import Settings
+from rag_study_demo.prompts import REFUSAL_ANSWER, SYSTEM_PROMPT
+from rag_study_demo.vector_store import RetrievedChunk, VectorIndex
+
+_INDEX_DIRECTORY = Path(".rag_index")
+
+
+class RagState(TypedDict, total=False):
+    """检索与回答节点之间传递的可观察状态。"""
+
+    question: str
+    retrieved_chunks: list[RetrievedChunk]
+    answer: str
+    citations: list[int]
+
+
+class AnswerResult(TypedDict):
+    """答案节点返回的数据。"""
+
+    answer: str
+    citations: list[int]
+
+
+def answer_from_evidence(
+    question: str,
+    chunks: list[RetrievedChunk],
+    model: Any,
+) -> AnswerResult:
+    """仅依据检索文本块回答问题。"""
+    if not chunks or max(chunk.relevance_score for chunk in chunks) < 0.25:
+        return {"answer": REFUSAL_ANSWER, "citations": []}
+
+    evidence = "\n\n".join(
+        (
+            f"[证据 {position}]\n"
+            f"页码：{retrieved.chunk.page_number}\n"
+            f"章节：{retrieved.chunk.chapter_title}\n"
+            f"内容：{retrieved.chunk.text}"
+        )
+        for position, retrieved in enumerate(chunks, start=1)
+    )
+    response = model.invoke(
+        [
+            SystemMessage(content=SYSTEM_PROMPT.strip()),
+            HumanMessage(content=f"问题：{question}\n\n检索证据：\n{evidence}"),
+        ]
+    )
+    answer = str(response.content).strip()
+    if not answer or answer == REFUSAL_ANSWER:
+        return {"answer": REFUSAL_ANSWER, "citations": []}
+
+    citations = sorted({retrieved.chunk.page_number for retrieved in chunks})
+    missing_markers = [f"【第 {page_number} 页】" for page_number in citations]
+    missing_markers = [marker for marker in missing_markers if marker not in answer]
+    if missing_markers:
+        answer = f"{answer}\n\n来源：{''.join(missing_markers)}"
+    return {"answer": answer, "citations": citations}
+
+
+def retrieve_node(state: RagState) -> RagState:
+    """从本地向量索引召回固定的四个相关文本块。"""
+    settings = Settings.from_environment()
+    index = VectorIndex.from_settings(settings, _INDEX_DIRECTORY)
+    return {"retrieved_chunks": index.retrieve(state["question"], k=4)}
+
+
+def answer_node(state: RagState) -> RagState:
+    """用配置的聊天模型基于检索证据生成答案。"""
+    settings = Settings.from_environment()
+    model = ChatOpenAI(
+        base_url=settings.openai_base_url,
+        api_key=settings.openai_api_key,
+        model=settings.openai_model,
+    )
+    return answer_from_evidence(
+        question=state["question"],
+        chunks=state["retrieved_chunks"],
+        model=model,
+    )
+
+
+workflow = StateGraph(RagState)
+workflow.add_node("retrieve", retrieve_node)
+workflow.add_node("answer", answer_node)
+workflow.add_edge(START, "retrieve")
+workflow.add_edge("retrieve", "answer")
+workflow.add_edge("answer", END)
+graph = workflow.compile()
