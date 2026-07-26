@@ -3,6 +3,12 @@ import pytest
 from rag_study_demo.config import Settings
 
 
+@pytest.fixture(autouse=True)
+def disable_dotenv_loading(monkeypatch: pytest.MonkeyPatch) -> None:
+    """防止本地 .env 文件影响受控的环境变量测试。"""
+    monkeypatch.setattr("rag_study_demo.config.load_dotenv", lambda: False)
+
+
 def test_from_environment_rejects_missing_openai_api_key(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
