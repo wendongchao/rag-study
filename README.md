@@ -25,7 +25,17 @@ experiments/  # Notebook、原型和一次性实验脚本
 2. 在 `docs/` 记录检索、切分、嵌入和生成环节的学习结论。
 3. 在 `src/` 实现可复用模块，并在 `tests/` 中补充对应测试。
 
-当前尚未配置 Python 环境或依赖。引入代码后，建议使用 `pytest` 运行测试，并使用 Ruff 进行格式化与静态检查；详细约定见 `AGENTS.md`。
+## Python 环境规范
+
+本项目使用 Conda 创建和管理 Python 环境，并在激活环境后使用 `pip` 安装项目依赖：
+
+```bash
+conda create -n rag-study python=3.11
+conda activate rag-study
+```
+
+请为每个 Python 项目创建独立的 Conda 环境，避免不同项目的依赖互相影响。引入代码后，使用
+`pytest` 运行测试，并使用 Ruff 进行格式化与静态检查；详细约定见 `AGENTS.md`。
 
 ## 贡献
 

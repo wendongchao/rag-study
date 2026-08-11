@@ -8,7 +8,14 @@
 
 ## 构建、测试与开发命令
 
-项目尚未配置构建或测试工具。引入运行时后，请将标准命令补充到本指南和项目 README。建议保持命令集精简且可重复执行，例如：
+项目尚未配置构建或测试工具。Python 项目使用 Conda 创建和管理独立环境，并在激活环境后使用 `pip` 安装项目依赖。例如：
+
+- `conda create -n <项目名> python=3.11`：创建项目专用环境。
+- `conda activate <项目名>`：激活项目环境。
+- `pip install -e .`：安装项目依赖。
+- `pip install pytest ruff`：安装开发检查依赖。
+
+引入运行时后，请将标准命令补充到本指南和项目 README。建议保持命令集精简且可重复执行，例如：
 
 - `python -m pytest`：运行完整的 Python 测试套件。
 - `python -m ruff check .`：检查 Python 代码风格和静态问题。

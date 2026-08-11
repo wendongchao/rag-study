@@ -5,36 +5,40 @@
 
 ## 快速开始
 
-需要 Python 3.11 或更高版本，并已安装 `uv`。从仓库根目录依次运行：
+需要 Conda。请为本项目创建并激活独立的 Python 3.11 环境；随后使用 `pip` 安装项目依赖。
+从仓库根目录依次运行：
 
 ```bash
 cd rag-study-demo
+conda create -n rag-study-demo python=3.11
+conda activate rag-study-demo
 cp .env.example .env
-uv sync --all-groups
-uv run rag-study-demo index
-uv run rag-study-demo ask "RAG 与微调有什么区别？"
-uv run langgraph dev
+pip install -e .
+pip install pytest ruff
+rag-study-demo index
+rag-study-demo ask "RAG 与微调有什么区别？"
+langgraph dev
 ```
 
 请先按 `.env.example` 的说明填写 `.env`。默认索引上一级目录中的
 `大模型RAG实战.pdf`；如需指定其他文件，运行
-`uv run rag-study-demo index --pdf /你的路径/书籍.pdf`。本地索引写入
+`rag-study-demo index --pdf /你的路径/书籍.pdf`。本地索引写入
 `.rag_index/`，不要将它提交到 Git。
 
 ## 使用 LangGraph Studio
 
-运行 `uv run langgraph dev` 前，需要在 `.env` 中配置
+运行 `langgraph dev` 前，需要在 `.env` 中配置
 `LANGSMITH_API_KEY`。如果 Studio 页面在浏览器中无法连接本机开发服务，请改用：
 
 ```bash
-uv run langgraph dev --tunnel
+langgraph dev --tunnel
 ```
 
 隧道会让浏览器通过可访问的地址连接开发服务，仅应在可信环境中使用。
 
 ## 人工学习验收
 
-先完成一次索引，再逐题运行 `uv run rag-study-demo ask "问题"`。核对回答内容确实来自
+先完成一次索引，再逐题运行 `rag-study-demo ask "问题"`。核对回答内容确实来自
 “检索证据”，并回到书中检查引用页码；完成后在表格中勾选两项结果。若书中证据不足，
 应用应明确回答“书中未找到足够依据”，而不是补充书外知识。
 
@@ -57,9 +61,9 @@ uv run langgraph dev --tunnel
 使用者手动运行：
 
 ```bash
-uv run rag-study-demo index
-uv run rag-study-demo ask "RAG 的两个推理阶段是什么？"
-uv run langgraph dev
+rag-study-demo index
+rag-study-demo ask "RAG 的两个推理阶段是什么？"
+langgraph dev
 ```
 
 逐项确认：
@@ -69,15 +73,15 @@ uv run langgraph dev
 - [ ] Studio 中可观察到 `retrieve → answer` 两个节点及其状态变化。
 
 若 Studio 页面无法访问本机开发服务，请停止当前服务，改运行
-`uv run langgraph dev --tunnel`，再在 Studio 中手动批准隧道地址。不要公开隧道地址，
+`langgraph dev --tunnel`，再在 Studio 中手动批准隧道地址。不要公开隧道地址，
 也不要把 `.env`、密钥或生成的 `.rag_index/` 提交到 Git。
 
 ## 开发检查
 
 ```bash
-uv run pytest
-uv run ruff check .
-uv run ruff format --check .
+python -m pytest
+python -m ruff check .
+python -m ruff format --check .
 ```
 
 不要提交 `.env`、本地向量索引、模型权重、API 密钥或大规模下载语料。

@@ -6,7 +6,7 @@
 
 **架构：** 离线命令从仓库根目录的 `大模型RAG实战.pdf` 提取文本、保留页码和章节元数据、切块并持久化到本地 Chroma。在线 LangGraph 依次执行 `retrieve` 和 `answer`：前者召回四个文本块，后者仅依赖这些证据回答并输出页码引用；证据不足时直接拒答。
 
-**技术栈：** Python 3.11、uv、LangGraph、LangGraph CLI、LangChain OpenAI、LangChain Chroma、Chroma、pypdf、python-dotenv、pytest、Ruff。
+**技术栈：** Python 3.11、Conda、pip、LangGraph、LangGraph CLI、LangChain OpenAI、LangChain Chroma、Chroma、pypdf、python-dotenv、pytest、Ruff。
 
 ## 全局约束
 
@@ -58,9 +58,9 @@ rag-study-demo/
 
 **接口：**
 - 依赖：无。
-- 产出：可由 `uv run` 运行的 Python 项目骨架，并预先提供供 Task 5 图实现使用的 `langgraph.json` 配置；`langgraph dev` 的图加载在 Task 5 创建真实图后验证。
+- 产出：可在激活的 Conda 环境中运行的 Python 项目骨架，并预先提供供 Task 5 图实现使用的 `langgraph.json` 配置；`langgraph dev` 的图加载在 Task 5 创建真实图后验证。
 
-- [ ] **步骤 1：创建项目目录和 uv 项目元数据**
+- [ ] **步骤 1：创建项目目录和 Python 项目元数据**
 
 在 `rag-study-demo/pyproject.toml` 声明 Python 版本、运行依赖和开发依赖：
 
@@ -130,19 +130,21 @@ __pycache__/
 }
 ```
 
-- [ ] **步骤 3：安装并锁定依赖**
+- [ ] **步骤 3：创建 Conda 环境并安装依赖**
 
-运行：`uv sync --all-groups`
+运行：`conda create -n rag-study-demo python=3.11`，随后执行 `conda activate rag-study-demo`。
 
-预期：生成 `uv.lock`，并在 `.venv/` 安装依赖。
+在已激活的环境中运行：`pip install -e .`，然后执行 `pip install pytest ruff`。
+
+预期：项目及开发检查依赖安装在独立的 Conda 环境中。
 
 - [ ] **步骤 4：验证空项目工具链**
 
-运行：`uv run python -c "import rag_study_demo"`
+运行：`python -c "import rag_study_demo"`
 
-预期：退出码为 0，说明 uv 环境和本地包可被导入。
+预期：退出码为 0，说明 Conda 环境中的本地包可被导入。
 
-运行：`uv run ruff check . && uv run ruff format --check .`
+运行：`python -m ruff check . && python -m ruff format --check .`
 
 预期：退出码为 0。
 
@@ -180,7 +182,7 @@ def test_from_environment_rejects_missing_openai_api_key(monkeypatch: pytest.Mon
 
 - [ ] **步骤 2：运行测试确认失败**
 
-运行：`uv run pytest tests/test_config.py::test_from_environment_rejects_missing_openai_api_key -v`
+运行：`python -m pytest tests/test_config.py::test_from_environment_rejects_missing_openai_api_key -v`
 
 预期：失败，提示 `rag_study_demo.config` 或 `Settings` 尚不存在。
 
@@ -223,7 +225,7 @@ class Settings:
 
 - [ ] **步骤 5：运行本任务检查**
 
-运行：`uv run pytest tests/test_config.py -v && uv run ruff check src tests && uv run ruff format --check src tests`
+运行：`python -m pytest tests/test_config.py -v && python -m ruff check src tests && python -m ruff format --check src tests`
 
 预期：全部通过。
 
@@ -270,7 +272,7 @@ def test_chunk_page_text_preserves_page_and_chapter() -> None:
 
 - [ ] **步骤 2：运行测试确认失败**
 
-运行：`uv run pytest tests/test_document.py::test_chunk_page_text_preserves_page_and_chapter -v`
+运行：`python -m pytest tests/test_document.py::test_chunk_page_text_preserves_page_and_chapter -v`
 
 预期：失败，提示目标模块或函数不存在。
 
@@ -295,7 +297,7 @@ class SourceChunk:
 
 - [ ] **步骤 5：运行本任务检查**
 
-运行：`uv run pytest tests/test_document.py -v && uv run ruff check src tests && uv run ruff format --check src tests`
+运行：`python -m pytest tests/test_document.py -v && python -m ruff check src tests && python -m ruff format --check src tests`
 
 预期：全部通过。
 
@@ -350,7 +352,7 @@ def test_retrieve_uses_requested_top_k(fake_vector_store) -> None:
 
 - [ ] **步骤 2：运行测试确认失败**
 
-运行：`uv run pytest tests/test_vector_store.py::test_retrieve_uses_requested_top_k -v`
+运行：`python -m pytest tests/test_vector_store.py::test_retrieve_uses_requested_top_k -v`
 
 预期：失败，提示 `VectorIndex` 不存在。
 
@@ -371,7 +373,7 @@ class RetrievedChunk:
 
 - [ ] **步骤 5：运行本任务检查**
 
-运行：`uv run pytest tests/test_vector_store.py -v && uv run ruff check src tests && uv run ruff format --check src tests`
+运行：`python -m pytest tests/test_vector_store.py -v && python -m ruff check src tests && python -m ruff format --check src tests`
 
 预期：全部通过。
 
@@ -408,7 +410,7 @@ def test_answer_from_evidence_refuses_when_no_chunks() -> None:
 
 - [ ] **步骤 2：运行测试确认失败**
 
-运行：`uv run pytest tests/test_graph.py::test_answer_from_evidence_refuses_when_no_chunks -v`
+运行：`python -m pytest tests/test_graph.py::test_answer_from_evidence_refuses_when_no_chunks -v`
 
 预期：失败，提示 `answer_from_evidence` 不存在。
 
@@ -436,7 +438,7 @@ graph = workflow.compile()
 
 - [ ] **步骤 5：运行本任务检查**
 
-运行：`uv run pytest tests/test_graph.py -v && uv run ruff check src tests && uv run ruff format --check src tests`
+运行：`python -m pytest tests/test_graph.py -v && python -m ruff check src tests && python -m ruff format --check src tests`
 
 预期：全部通过。
 
@@ -473,7 +475,7 @@ def test_index_command_uses_default_book_path() -> None:
 
 - [ ] **步骤 2：运行测试确认失败**
 
-运行：`uv run pytest tests/test_cli.py::test_index_command_uses_default_book_path -v`
+运行：`python -m pytest tests/test_cli.py::test_index_command_uses_default_book_path -v`
 
 预期：失败，提示 `cli` 或 `build_parser` 不存在。
 
@@ -494,18 +496,21 @@ README 必须提供以下可复制命令：
 
 ```bash
 cd rag-study-demo
+conda create -n rag-study-demo python=3.11
+conda activate rag-study-demo
 cp .env.example .env
-uv sync --all-groups
-uv run rag-study-demo index
-uv run rag-study-demo ask "RAG 与微调有什么区别？"
-uv run langgraph dev
+pip install -e .
+pip install pytest ruff
+rag-study-demo index
+rag-study-demo ask "RAG 与微调有什么区别？"
+langgraph dev
 ```
 
-说明 Studio 需要 `LANGSMITH_API_KEY`，并解释浏览器无法连接本机服务时使用 `uv run langgraph dev --tunnel`。
+说明 Studio 需要 `LANGSMITH_API_KEY`，并解释浏览器无法连接本机服务时使用 `langgraph dev --tunnel`。
 
 - [ ] **步骤 5：运行本任务检查**
 
-运行：`uv run pytest tests/test_cli.py -v && uv run ruff check src tests && uv run ruff format --check src tests`
+运行：`python -m pytest tests/test_cli.py -v && python -m ruff check src tests && python -m ruff format --check src tests`
 
 预期：全部通过。
 
@@ -532,7 +537,7 @@ git commit -m "feat: add RAG study commands"
 
 - [ ] **步骤 2：运行测试确认失败并完成最小接线**
 
-运行：`uv run pytest tests/test_end_to_end.py -v`
+运行：`python -m pytest tests/test_end_to_end.py -v`
 
 预期：先因集成接口不完整失败；补齐依赖注入或路径参数后通过。
 
@@ -545,9 +550,9 @@ git commit -m "feat: add RAG study commands"
 运行：
 
 ```bash
-uv run pytest
-uv run ruff check .
-uv run ruff format --check .
+python -m pytest
+python -m ruff check .
+python -m ruff format --check .
 ```
 
 预期：全部通过。
@@ -557,12 +562,12 @@ uv run ruff format --check .
 在用户已经填好 `.env` 后运行：
 
 ```bash
-uv run rag-study-demo index
-uv run rag-study-demo ask "RAG 的两个推理阶段是什么？"
-uv run langgraph dev
+rag-study-demo index
+rag-study-demo ask "RAG 的两个推理阶段是什么？"
+langgraph dev
 ```
 
-预期：索引成功；回答包含书内页码；Studio 能显示 `retrieve → answer`。若浏览器无法访问本机服务，改运行 `uv run langgraph dev --tunnel`，再由用户在 Studio 中手动批准隧道地址。
+预期：索引成功；回答包含书内页码；Studio 能显示 `retrieve → answer`。若浏览器无法访问本机服务，改运行 `langgraph dev --tunnel`，再由用户在 Studio 中手动批准隧道地址。
 
 - [ ] **步骤 6：提交验证资料**
 
